@@ -241,8 +241,10 @@ NSNotificationName const SGSingButtonDidChangeNotification = @"harness.singButto
 #import "Shared/AnimatedArtwork/AnimatedArtwork.h"
 NSArray<NSString *> *SGMotionSourceOrder(void) { return @[@"canvas", @"applemusic"]; }
 NSURL *SGMotionCanvasIn(NSDictionary *metadata) {
-    id address = metadata[@"canvas.url"];
-    return [metadata[@"canvas.type"] hasPrefix:@"VIDEO"] && [address isKindOfClass:NSString.class] ? [NSURL URLWithString:address] : nil;
+    // PlayerField.x moves the keys under SGMotionHiddenCanvas, as on the phone.
+    id type = metadata[@"canvas.type"] ?: metadata[SGMotionHiddenCanvas @"canvas.type"];
+    id address = metadata[@"canvas.url"] ?: metadata[SGMotionHiddenCanvas @"canvas.url"];
+    return [type hasPrefix:@"VIDEO"] && [address isKindOfClass:NSString.class] ? [NSURL URLWithString:address] : nil;
 }
 void SGMotionClipFor(NSString *uri, NSURL *canvas, NSString *artist, NSString *album, SGMotionShape shape, CGFloat pixels,
                      void (^done)(NSURL *file, NSString *source)) {
@@ -262,6 +264,8 @@ void SGRRefreshTabBar(void) {}
 // The ⋯'s system menu (PlayerMenu.m, ContextMenu.x), which this harness does not build; PlayerHeader.x hands it
 // the ⋯, and with no button of the mod's over it the ⋯'s own touches press its circle.
 void SGRPlayerMenuWatch(UIView *button) {}
+// The hold on the lyrics button (PlayerMenu.m), which PlayerFooter.x hands the button: no menu here either.
+void SGRPlayerLyricsMenuWatch(UIView *button) {}
 UIControl *SGRSystemMenuFront(UIView *button) { return nil; }
 
 // Cydia Substrate's hook (substrate.h here), as the runtime does it: the class gets its own copy of an inherited
